@@ -103,9 +103,18 @@ jobs:
           OPENAI_API_BASE: ${{ secrets.OPENAI_API_BASE }}
           OPENAI_API_DEPLOYMENT_ID: ${{ secrets.OPENAI_API_DEPLOYMENT_ID }}
           OPENAI_API_VERSION: ${{ secrets.OPENAI_API_VERSION }}
+          REDACT_SECRETS: |
+            ${{ secrets.DATAROBOT_API_TOKEN }}
+            ${{ secrets.DATAROBOT_ENDPOINT }}
+            ${{ secrets.OPENAI_API_KEY }}
+            ${{ secrets.OPENAI_API_BASE }}
         run: |
           set -euo pipefail
-          task ${{ matrix.task }} 2>&1 | tee "e2e-${{ matrix.configuration }}.log"
+          # Redacted before tee: GitHub masks job secrets in the step log only,
+          # and never the keys and tokens the tests create.
+          task ${{ matrix.task }} 2>&1 \
+            | python3 .github/actions/upload-redacted-logs/redact.py \
+            | tee "e2e-${{ matrix.configuration }}.log"
       - name: Tear down E2E resources
         if: always()
         shell: bash
@@ -133,13 +142,17 @@ jobs:
           (cd "$infra" && uv run pulumi stack rm -f -y "$stack") || true
       - name: Upload E2E logs
         if: failure() || cancelled()
-        uses: actions/upload-artifact@v7
+        uses: ./.github/actions/upload-redacted-logs
         with:
           name: e2e-logs-${{ matrix.configuration }}-${{ github.run_id }}-${{ github.run_attempt }}
           path: |
             e2e-${{ matrix.configuration }}.log
             ./.rendered/**/*.log
-          if-no-files-found: warn
+          secrets: |
+            ${{ secrets.DATAROBOT_API_TOKEN }}
+            ${{ secrets.DATAROBOT_ENDPOINT }}
+            ${{ secrets.OPENAI_API_KEY }}
+            ${{ secrets.OPENAI_API_BASE }}
 
   # ───────────────────────────────────────────────────────────────────────────
   # The one context anything else is allowed to depend on.
