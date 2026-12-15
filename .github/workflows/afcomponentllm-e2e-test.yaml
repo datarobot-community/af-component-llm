@@ -105,7 +105,14 @@ jobs:
           OPENAI_API_VERSION: ${{ secrets.OPENAI_API_VERSION }}
         run: |
           set -euo pipefail
-          task ${{ matrix.task }} 2>&1 | tee "e2e-${{ matrix.configuration }}.log"
+          # Secrets are removed before tee: the log is uploaded as an artifact,
+          # and GitHub masks secrets in the step log only, not in artifact files.
+          # OPENAI_API_KEY is unset in some configurations, and sed rejects an
+          # empty pattern.
+          task ${{ matrix.task }} 2>&1 \
+            | sed -u -e "s|${DATAROBOT_API_TOKEN}|[REDACTED]|g" \
+                     -e "s|${OPENAI_API_KEY:-openai-api-key-not-set}|[REDACTED]|g" \
+            | tee "e2e-${{ matrix.configuration }}.log"
       - name: Tear down E2E resources
         if: always()
         shell: bash
@@ -136,10 +143,10 @@ jobs:
         uses: actions/upload-artifact@v7
         with:
           name: e2e-logs-${{ matrix.configuration }}-${{ github.run_id }}-${{ github.run_attempt }}
-          path: |
-            e2e-${{ matrix.configuration }}.log
-            ./.rendered/**/*.log
+          # Only the tee'd log: it is the one file the secrets were removed from.
+          path: e2e-${{ matrix.configuration }}.log
           if-no-files-found: warn
+          retention-days: 7
 
   # ───────────────────────────────────────────────────────────────────────────
   # The one context anything else is allowed to depend on.
