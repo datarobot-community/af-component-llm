@@ -883,7 +883,7 @@ wheels = [
 
 [[package]]
 name = "datarobot"
-version = "3.20.0"
+version = "3.22.0"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "numpy", version = "2.4.6", source = { registry = "https://pypi.org/simple" }, marker = "python_full_version < '3.12'" },
@@ -899,9 +899,9 @@ dependencies = [
     { name = "typing-extensions" },
     { name = "urllib3" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/62/88/d7cf451a28196f5068a82d5cf98aceae8a53ee52789ddc337315d6b3a957/datarobot-3.20.0.tar.gz", hash = "sha256:16e5e07df9737d73735fbbf1a7fce11bfea17f0ab8e479c8a1ec9ed0abd8d75b", size = 1124736, upload-time = "2026-10-15T17:03:50.207Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/68/b5/adb3399a817aa8f10b0ec0f5653aa8157388db2b80b29dc8abcf85e57524/datarobot-3.22.0.tar.gz", hash = "sha256:be7c32c6b7a2bd96895a3085d319ee177d0ef25e887bd19cd6c2d5a9ef8f02db", size = 1121200, upload-time = "2026-12-16T18:44:42.476Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/0e/d8/a225a2146decea612f902ed265e74df3b072dab4fdc058f5a25756702c73/datarobot-3.20.0-py3-none-any.whl", hash = "sha256:e2478c9cc847364da24965c36f41bbbb02b3d884228f69fdf6f61ea125c980e3", size = 1293839, upload-time = "2026-10-15T17:03:48.366Z" },
+    { url = "https://files.pythonhosted.org/packages/bf/71/1d1ecfb62b85cc2d0bcaecce71e99d04e7857cfc8506d7d17e0c26b47bd5/datarobot-3.22.0-py3-none-any.whl", hash = "sha256:5ab1ef144b078682fd056f95699c049faeefbd41aa49f8212a07df489205d7ec", size = 1288786, upload-time = "2026-12-16T18:44:40.539Z" },
 ]
 
 [package.optional-dependencies]
